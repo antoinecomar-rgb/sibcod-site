@@ -1749,6 +1749,7 @@
    "F281",
    "F250",
    "F251",
+   "F313",
    "F191",
    "F252"
   ],
@@ -1769,6 +1770,10 @@
    "F191": {
     "fr": "Fenêtre de paradis — II (centre)",
     "en": "Paradise Window II"
+   },
+   "F313": {
+    "fr": "Fenêtre de paradis — I (gauche)",
+    "en": "Paradise Window I"
    }
   },
   "themes": [
