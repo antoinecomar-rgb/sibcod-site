@@ -27,11 +27,26 @@ export default function Selection({ collection, alias, lang }) {
   const q = fr ? "?lang=fr" : "";
   const parId = useMemo(() => Object.fromEntries(collection.map((c) => [c.id, c])), [collection]);
   const [sel, setSel] = useState(null);
+  const [copie, setCopie] = useState(false);
   useEffect(() => {
     const lire = () => {
       const vus = new Set();
       setSel(lireSel().map((x) => ({ ...x, id: parId[x.id] ? x.id : alias[x.id] })).filter((x) => parId[x.id] && !vus.has(x.id) && vus.add(x.id)));
     };
+    // lien partagé : /selection?panier=F190~16x20~affiche~sans~coupe,… remplace la sélection du visiteur
+    try {
+      const u = new URL(window.location.href);
+      const pa = u.searchParams.get("panier");
+      if (pa) {
+        const l = pa.split(",").map((x) => {
+          const [id, t, s, c, b, p] = x.split("~");
+          return id ? { id, t: t || undefined, s: s || "toile", c: c || "sans", b: b || "coupe", p: Number.isFinite(Number(p)) && p !== undefined && p !== "" ? Number(p) : 2 } : null;
+        }).filter(Boolean);
+        if (l.length) ecrireSel(l);
+        u.searchParams.delete("panier");
+        window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+      }
+    } catch {}
     lire();
     window.addEventListener(EVT, lire);
     return () => window.removeEventListener(EVT, lire);
@@ -138,6 +153,11 @@ export default function Selection({ collection, alias, lang }) {
             ? `${lignes.length} œuvre${lignes.length > 1 ? "s" : ""}${restants < lignes.length ? `, dont ${restants} à commander` : ""}. Prix publics de notre atelier d'impression, en dollars US, hors taxes et promotions ; les prix des cadres sont estimés. Livraison offerte aux États-Unis et au Canada.`
             : `${lignes.length} artwork${lignes.length > 1 ? "s" : ""}${restants < lignes.length ? `, ${restants} still to order` : ""}. Public prices from our print studio, in US dollars, before taxes and promotions; frame prices are estimates. Free shipping in the USA and Canada.`}
         </p>
+        <p><button type="button" className="n-lien n-partager" onClick={() => {
+          const v = sel.map((x) => [x.id, x.t || "", x.s || "", x.c || "", x.b || "", x.p ?? ""].join("~")).join(",");
+          const url = `${window.location.origin}/selection${q ? q + "&" : "?"}panier=${v}`;
+          (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => setCopie(true), () => window.prompt(fr ? "Lien de votre sélection :" : "Link to your selection:", url));
+        }}>{copie ? (fr ? "Lien copié ✓" : "Link copied ✓") : (fr ? "Partager ma sélection (copier le lien)" : "Share my selection (copy link)")}</button></p>
         <p><a className="n-lien" href={`/composer${q ? q + "&" : "?"}mode=moi`}>{fr ? "Voir ma sélection sur un mur" : "See my selection on a wall"} →</a></p>
       </div>
     </div>
