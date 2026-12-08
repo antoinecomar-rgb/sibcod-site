@@ -25,11 +25,14 @@ const T = {
 };
 
 export async function generateMetadata({ searchParams }) {
-  const fr = (await searchParams).lang === "fr";
-  return {
-    title: fr ? "Ma sélection – SIBCOD" : "My selection – SIBCOD",
-    robots: { index: false },
-  };
+  const sp = await searchParams;
+  const fr = sp.lang === "fr";
+  const titre = fr ? "Ma sélection – SIBCOD" : "My selection – SIBCOD";
+  // lien partagé : l'aperçu montre les œuvres du panier
+  const og = sp.panier
+    ? { openGraph: { siteName: "SIBCOD", type: "website", title: fr ? "Votre sélection – SIBCOD" : "Your selection – SIBCOD", description: fr ? "Les œuvres choisies pour vous, prêtes à commander." : "Your chosen artworks, ready to order.", images: [{ url: `/api/apercu-selection?panier=${encodeURIComponent(sp.panier)}`, width: 1200, height: 630 }] } }
+    : {};
+  return { title: titre, robots: { index: false }, ...og };
 }
 
 export default async function Page({ searchParams }) {
